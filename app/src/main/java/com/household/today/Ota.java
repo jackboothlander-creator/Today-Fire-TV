@@ -20,8 +20,8 @@ final class Ota {
  private String hash(byte[] b)throws Exception{StringBuilder s=new StringBuilder();for(byte v:MessageDigest.getInstance("SHA-256").digest(b))s.append(String.format(java.util.Locale.ROOT,"%02x",v&255));return s.toString();}
  private File current(){return new File(dir,"current.html");}
  private File previous(){return new File(dir,"previous.html");}
- synchronized InputStream open()throws IOException{return current().isFile()?new FileInputStream(current()):null;}
- synchronized boolean rollback(){File cur=current(),prev=previous();if(!prev.isFile())return false;try{android.util.AtomicFile atomic=new android.util.AtomicFile(cur);FileOutputStream out=atomic.startWrite();try(FileInputStream in=new FileInputStream(prev)){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);atomic.finishWrite(out);}catch(Exception e){atomic.failWrite(out);return false;}new File(dir,"paused").createNewFile();return true;}catch(Exception e){return false;}}
+ synchronized InputStream open()throws IOException{try{return new android.util.AtomicFile(current()).openRead();}catch(FileNotFoundException e){return null;}}
+ synchronized boolean rollback(){File cur=current(),prev=previous();if(!prev.isFile()){try{new android.util.AtomicFile(cur).delete();new File(dir,"paused").createNewFile();return true;}catch(Exception e){return false;}}try{android.util.AtomicFile atomic=new android.util.AtomicFile(cur);FileOutputStream out=atomic.startWrite();try(FileInputStream in=new FileInputStream(prev)){byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)out.write(b,0,n);atomic.finishWrite(out);}catch(Exception e){atomic.failWrite(out);return false;}new File(dir,"paused").createNewFile();return true;}catch(Exception e){return false;}}
  synchronized boolean check(){
   if(new File(dir,"paused").exists())return false;
   try{
