@@ -1,7 +1,7 @@
 name: Build Today APK
 on:
   push:
-    branches: [main]
+    branches: [v2-ota]
   workflow_dispatch:
 permissions:
   contents: write
@@ -23,12 +23,12 @@ jobs:
       - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: Today-APK
+          name: Today-OTA-APK
           path: app/build/outputs/apk/debug/app-debug.apk
       - name: Publish test APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk Today.apk
-          gh release view v1.0 >/dev/null 2>&1 || gh release create v1.0 --prerelease --title 'Today 1.0 beta' --notes 'First household dashboard test build.'
-          gh release upload v1.0 Today.apk --clobber
+          cp app/build/outputs/apk/debug/app-debug.apk Today-OTA.apk
+          gh release view v2.0-ota-beta >/dev/null 2>&1 || gh release create v2.0-ota-beta --prerelease --title 'Today 2.0 OTA beta' --notes 'Side-by-side OTA test build; settings are separate from the original installation.'
+          gh release upload v2.0-ota-beta Today-OTA.apk --clobber
