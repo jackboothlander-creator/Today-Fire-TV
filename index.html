@@ -9,9 +9,17 @@ header{height:15vh;gap:2.2vw;text-shadow:0 1px 8px #0006}
 #clock{margin:0;font-size:11vh;font-weight:500;letter-spacing:-.065em;line-height:1}
 #greeting{font-size:1.4em;letter-spacing:-.035em;font-weight:500}
 #date{font-size:1.04em;margin-bottom:.4vh;color:var(--light)}
-.current{gap:.65vw;border-left:1px solid #fff5;padding-left:1.7vw}
-.temp{font-size:1.75em;letter-spacing:-.05em}
-#condition{font-size:.85em;color:var(--light)}
+.current{margin-left:auto;background:var(--glass);border:1px solid #fff3;border-radius:2.5vh;gap:1vw;padding:1.25vh 1.4vw;align-items:center}
+.temp{font-size:1.65em;letter-spacing:-.045em}
+#location{font-size:.9em;color:var(--accent)}
+#condition{font-size:.86em}
+#outlook{display:flex;gap:1.3vw;align-items:center}
+#outlook:empty{display:none}
+#outlook:not(:empty){border-left:1px solid #fff4;padding-left:1.25vw}
+#outlook .period{display:grid;grid-template-columns:auto auto;gap:.3vh .3vw;align-items:center;justify-content:center;color:white}
+.period time,.period small{grid-column:span 2;text-align:center;font-size:.86em}
+.period small{color:var(--blue)}
+.period .wx{width:1.35em;height:1.35em}
 #briefingLabel,nav,footer,.reminder-strip{display:none}
 #content{height:calc(85vh - var(--safe,5)*2vh);display:grid;grid-template-columns:1fr 32%;grid-template-rows:minmax(0,1fr) 15.8vh auto;gap:1.1vh 4vw}
 .card{min-width:0;min-height:0;overflow:hidden;background:var(--glass);border:1px solid #ffffff29;border-radius:2.7vh;padding:1.9vh 1.55vw}
@@ -24,7 +32,7 @@ h3{margin:0;font-size:1em;gap:.52em;font-weight:500}
 .dotcard h3{font-size:1.28em}
 .action{font-size:1.5em;line-height:1.26;letter-spacing:-.02em;overflow-wrap:anywhere}
 .action:first-child{font-size:2.72em;font-weight:600;letter-spacing:-.046em;line-height:1.05}
-.action+.action{margin-top:2.1vh;color:var(--light)}
+.action:nth-child(3){font-size:1.07em;color:var(--accent);border-left:3px solid var(--accent);padding-left:1vw}.action+.action{margin-top:2.1vh;color:var(--light)}
 .agenda,.following{background:#f7d2aff2;color:#321f16;padding:1.8vh 1.5vw}
 .light .agenda{background:#e2eacef2;color:#1b322c}
 .agenda h3,.following h3{font-size:1em;margin-bottom:1.2vh}
@@ -37,8 +45,6 @@ h3{margin:0;font-size:1em;gap:.52em;font-weight:500}
 .following .event+.event{margin-top:1.1vh;padding-top:1.1vh;border-top:1px solid #ffffff36}
 .side{grid-area:1/2/2/3;display:flex;flex-direction:column;justify-content:center;gap:1.55vh;min-height:0}
 .side .card{flex:0 1 auto}
-#outlook{color:var(--accent);font-size:.91em}
-#outlook:not(:empty)+span{display:none}
 .week{grid-area:2/1/3/3;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:.95vh .5vw}
 .day-tile{min-width:0;min-height:0;text-align:center;display:flex;flex-direction:column;align-items:center;gap:.5vh;padding:.65vh .38vw;border-left:1px solid #fff3}
 .day-tile:first-child{border:0;background:#ffffff1c;border-radius:1.7vh}
@@ -67,7 +73,7 @@ function focus(){let idx=weekday(),m=mode();let a=cfg.jackTraining.split(',')[id
 function tea(){let planned=list(cfg.meals).find(x=>x.startsWith(iso(now())+' |'));let d=dinners[Math.max(0,weekday())];return planned?`<strong>${esc(planned.split('|').slice(1).join('|').trim())}</strong><p class="muted">Your meal plan</p>`:`<strong>${esc(d[0])}</strong><p class="muted">${esc(d[1])} · Suggestion, not a confirmed meal</p>`}
 function datedAgenda(offset,night=false){let d=iso(new Date(now().getTime()+offset*86400000));return rows(events().filter(x=>x[0]===d&&(!night||x[1]>=clockTime())).map(x=>`<span class="muted">${esc(x[1])}</span><strong>${esc(x[2])}</strong>`),'No events added')}
 window.todayInWindow=inWindow;
-function updateClock(){$('main').style.setProperty('--safe',String(Math.max(2,Math.min(9,Number(cfg.safe)||5))));let d=now(),h=Number(fmt(d,{hour:'numeric',hourCycle:'h23'}));$('clock').textContent=fmt(d,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});$('date').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('greeting').textContent=(mode()==='Morning'?'Good morning':clockTime()>='21:00'?'Good evening':'Welcome home')+', '+cfg.name;$('briefingLabel').textContent=mode()+' briefing';$('location').textContent=cfg.location;document.body.classList.toggle('morning',mode()==='Morning');{let remote=briefings[iso(now())+'|'+mode()]?.theme||'auto';document.body.classList.toggle('light',cfg.theme==='Light'||(cfg.theme!=='Dark'&&mode()==='Morning'));}$('temperature').textContent=weather?temp(weather.current.temperature_2m)+'C':'—';$('condition').textContent=weather?condition(weather.current.weather_code):weatherError||'Loading weather';$('currentIcon').innerHTML=weather?code(weather.current.weather_code):ico('weather');}
+function updateClock(){$('main').style.setProperty('--safe',String(Math.max(2,Math.min(9,Number(cfg.safe)||5))));let d=now(),h=Number(fmt(d,{hour:'numeric',hourCycle:'h23'}));$('clock').textContent=fmt(d,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'});$('date').textContent=fmt(d,{weekday:'long',day:'numeric',month:'long'});$('greeting').textContent=(mode()==='Morning'?'Good morning':clockTime()>='21:00'?'Good evening':'Welcome home')+', '+cfg.name;$('briefingLabel').textContent=mode()+' briefing';$('location').textContent=cfg.location+' · Now';document.body.classList.toggle('morning',mode()==='Morning');{let remote=briefings[iso(now())+'|'+mode()]?.theme||'auto';document.body.classList.toggle('light',cfg.theme==='Light'||(cfg.theme!=='Dark'&&mode()==='Morning'));}$('temperature').textContent=weather?temp(weather.current.temperature_2m)+'C':'—';$('condition').textContent=weather?condition(weather.current.weather_code):weatherError||'Loading weather';$('currentIcon').innerHTML=weather?code(weather.current.weather_code):ico('weather');}
 async function get(url){let c=new AbortController(),timer=setTimeout(()=>c.abort(),12000);try{let r=await fetch(url,{signal:c.signal});if(!r.ok)throw Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(timer)}}async function loadWeather(){try{let loc=cfg.location.trim()||'Haydock';if(loc.toLowerCase()==='haydock')geo={latitude:53.467,longitude:-2.665};else{let r=await get('https://geocoding-api.open-meteo.com/v1/search?name='+encodeURIComponent(loc)+'&count=10&language=en&format=json');geo=(r.results||[]).find(x=>x.country_code==='GB')||(r.results||[])[0];if(!geo)throw Error('Location not found')}weather=await get('https://api.open-meteo.com/v1/forecast?latitude='+geo.latitude+'&longitude='+geo.longitude+'&current=temperature_2m,weather_code&hourly=temperature_2m,precipitation_probability,weather_code&forecast_days=7&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Europe%2FLondon');weatherError='';lastFetch=now();savePublic()}catch(e){weatherError='Weather unavailable';}updateClock();render()}
 function parseRSS(text){let doc=new DOMParser().parseFromString(text,'text/xml');return Array.from(doc.querySelectorAll('item')).slice(0,12).map(n=>({title:n.querySelector('title')?.textContent||'',link:n.querySelector('link')?.textContent||'',date:n.querySelector('pubDate')?.textContent||''})).filter(x=>x.title)}async function loadFeed(kind,url){try{let items;if(window.TodayNative){items=parseRSS(window.TodayNative.cachedFeed(kind)||'');if(!items.length)throw Error('No feed yet')}else{let res=await fetch(url);if(!res.ok)throw Error();items=parseRSS(await res.text());if(!items.length)throw Error()}if(kind==='news'){news=items;newsState=''}else{sport=items;sportState=''}savePublic()}catch(e){if(kind==='news')newsState='Live feed unavailable';else sportState='Live feed unavailable'}render()}
 const newsURL='https://feeds.bbci.co.uk/news/uk/rss.xml',sportURL='https://feeds.bbci.co.uk/sport/rugby-league/rss.xml';function headline(items,state,limit){return rows(items.slice(0,limit).map(x=>`<span class="headline">${esc(x.title)}</span>`),state||'No headlines available')};function daily(){if(!weather)return '<p class="muted">Weather unavailable</p>';return '<div class="forecast">'+weather.daily.time.map((d,i)=>`<div><span>${esc(fmt(new Date(d+'T12:00:00Z'),{weekday:'short'}))}</span><b>${code(weather.daily.weather_code[i])}</b><b>${temp(weather.daily.temperature_2m_max[i])}</b><span class="muted">${temp(weather.daily.temperature_2m_min[i])} · ${weather.daily.precipitation_probability_max[i]}%</span></div>`).join('')+'</div>'}function hourly(){if(!weather)return '<p class="muted">Weather unavailable</p>';let d=iso(now())+'T'+fmt(now(),{hour:'2-digit',hourCycle:'h23'})+':00',i=weather.hourly.time.findIndex(x=>x>=d);return '<div class="forecast">'+weather.hourly.time.slice(Math.max(i,0),Math.max(i,0)+4).map((x,j)=>{let k=Math.max(i,0)+j;return `<div>${esc(x.slice(11))}<b>${code(weather.hourly.weather_code[k])}</b><b>${temp(weather.hourly.temperature_2m[k])}</b><span class="muted">${weather.hourly.precipitation_probability[k]}% rain</span></div>`}).join('')+'</div>'}function agenda(days){let d=iso(now()),end=iso(new Date(now().getTime()+days*86400000));return rows(events().filter(x=>x[0]>=d&&x[0]<=end).slice(0,12).map(x=>`<span class="muted">${x[0]===d?'Today':esc(fmt(new Date(x[0]+'T12:00:00Z'),{weekday:'short',day:'numeric'}))} · ${esc(x[1])}</span><strong>${esc(x[2])}</strong>`),'No manually added events')};function countdown(){if(!cfg.countDate)return '<p class="muted">Set a date in Settings.</p>';let n=Math.ceil((Date.parse(cfg.countDate)-Date.parse(iso(now())))/86400000);return `<div class="temp">${Math.max(0,n)}</div><p>days · ${esc(cfg.countTitle)}</p>`}function morningForecast(){if(!weather)return '<p class="muted">Weather unavailable</p>';let d=iso(now()),times=['08:00','12:00','16:00','20:00'];let indices=times.map(t=>weather.hourly.time.indexOf(d+'T'+t)).filter(k=>k>=0);let rain=weather.daily.precipitation_probability_max[0],tip=rain>=60?'Take a waterproof jacket.':rain>=30?'A chance of rain today.':'Low chance of rain today.';return '<div class="forecast">'+indices.map(k=>'<div>'+esc(weather.hourly.time[k].slice(11))+'<b>'+code(weather.hourly.weather_code[k])+'</b><b>'+temp(weather.hourly.temperature_2m[k])+'</b><span>'+weather.hourly.precipitation_probability[k]+'% rain</span></div>').join('')+'</div><p class="weather-tip">'+tip+'</p>'}
@@ -91,7 +97,7 @@ function marketRows(kind){
 }
 function quoteRows(items,kind){return '<div class="quotes">'+items.map(x=>{let delta=Number.isFinite(x.change)?x.change:null,cls=delta===null?'':delta>0?'up':delta<0?'down':'';return '<div class="quote"><span class="qname">'+esc(x.name)+'</span><span class="qvalue">'+x.value.toLocaleString('en-GB',{minimumFractionDigits:kind==='fx'?3:0,maximumFractionDigits:kind==='fx'?4:0})+'</span><span class="qchange '+cls+'">'+(delta===null?'—':(delta>0?'+':'')+delta.toFixed(2)+'%')+'</span></div>'}).join('')+'</div>'}
 function marketLabel(items){if(!items.length)return '';let dates=items.map(x=>iso(new Date(x.asOf))),day=dates.sort()[0];return day===iso(now())?'Snapshot · delayed / latest available':'Snapshot · '+fmt(new Date(day+'T12:00:00Z'),{day:'numeric',month:'short'})+' / latest available';}
-function refreshDetails(){let rows=marketRows('indices').concat(marketRows('fx'));$('dataDetails').textContent=$('status').textContent+' · Today 5.2';$('quoteDetails').textContent=rows.length?rows.map(x=>x.name+' — '+(x.source||'Source not supplied')+' · '+fmt(new Date(x.asOf),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})).join('\n'):'No valid market quotes available.';$('newsDetails').textContent='BBC UK News / BBC Rugby League · headlines published within 24 hours.';}
+function refreshDetails(){let rows=marketRows('indices').concat(marketRows('fx'));$('dataDetails').textContent=$('status').textContent+' · Today 5.3';$('quoteDetails').textContent=rows.length?rows.map(x=>x.name+' — '+(x.source||'Source not supplied')+' · '+fmt(new Date(x.asOf),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})).join('\n'):'No valid market quotes available.';$('newsDetails').textContent='BBC UK News / BBC Rugby League · headlines published within 24 hours.';}
 function render(){
  const d=iso(now()),dateAt=i=>iso(new Date(Date.parse(d+'T12:00:00Z')+i*86400000)),tom=dateAt(1),isMorning=mode()==='Morning',late=!isMorning&&clockTime()>='20:30',forecastDay=late?tom:d;
  const all=Array.from(new Map(events().map(e=>[e.join('|'),e])).values()),upcoming=all.filter(e=>e[0]>d||e[0]===d&&(e[1]==='All day'||e[1]>=clockTime())),dayEvents=upcoming.filter(e=>e[0]===d),week=upcoming.filter(e=>e[0]>=d&&e[0]<=dateAt(6));
@@ -120,15 +126,16 @@ function render(){
  const showAgenda=agenda.length>0;
  let html=showAgenda?panel('agenda',agendaTitle,'calendar','<div class="entries">'+agenda.map(e=>event(e,e[0]!==target)).join('')+'</div>'):'';
  const h=weather?.hourly;
- const start=late?'07:00':clockTime().slice(0,2)+':00';
- const slots=(h?.time||[]).map((t,i)=>t.startsWith(forecastDay+'T')&&t.slice(11)>=start?i:-1).filter(i=>i>=0).slice(0,late?6:8);
- const wet=slots.find(i=>h.precipitation_probability?.[i]>=70);
- let tip='';
- if(wet!==undefined){
-   const n=h.weather_code[wet],kind=n>=95?'Storms':(n>=71&&n<=77)||n===85||n===86?'Snow':'Rain';
-   tip=kind+(late?' tomorrow at ':wet===slots[0]?' this hour':' around ')+(!late&&wet===slots[0]?'':h.time[wet].slice(11,16));
- }else if(slots.slice(0,4).some(i=>h.temperature_2m[i]<=2))tip=late?'Possible frost tomorrow':'Possible frost';
- $('outlook').textContent=tip;$('condition').style.display=tip?'none':'';
+ // Spread three readings over the remaining day. After 20:30 show tomorrow.
+ const choices=late?[8,12,17]:isMorning?[10,14,18]:[18,20,22];
+ const hh=Number(clockTime().slice(0,2));
+ const available=choices.filter(n=>late||n>hh);
+ const hours=available.length===3?available:Array.from({length:3},(_,i)=>hh+1+Math.round(i*(22-hh)/2)).filter(n=>n<=23);
+ const slots=[...new Set(hours)].map(n=>h?.time?.indexOf(forecastDay+'T'+String(n).padStart(2,'0')+':00')??-1).filter(i=>i>=0&&Number.isFinite(h.temperature_2m[i]));
+ $('outlook').innerHTML=(late&&slots.length?'<span>Tomorrow</span>':'')+slots.map(i=>{
+   const rain=h.precipitation_probability?.[i],wc=h.weather_code?.[i];
+   return '<div class="period"><time>'+esc(h.time[i].slice(11,16))+'</time>'+(Number.isFinite(wc)?code(wc):'<span></span>')+'<span>'+temp(h.temperature_2m[i])+'</span><small>'+(Number.isFinite(rain)?rain+'%':'—')+'</small></div>';
+ }).join('');
  const next=upcoming.filter(e=>!agenda.includes(e));
  const group=next.filter(e=>e[0]===next[0]?.[0]);
  const chosen=group.length?[group[0],...rotate(group.slice(1),1)]:[];
@@ -156,17 +163,26 @@ function render(){
  const seen=new Set(),stories=fresh(news).concat(fresh(sport).filter(x=>/warrington|wolves/i.test(x.title))).sort((a,b)=>Date.parse(b.date)-Date.parse(a.date)).filter(x=>{let k=norm(x.title);if(seen.has(k))return false;seen.add(k);return true});
  const appointmentTitles=week.map(e=>person(e[2])[1]);const reminders=unique([...(brief?.reminders||[]),...list(cfg.notes)]).filter(x=>!appointmentRepeat(x,appointmentTitles)).sort((a,b)=>Number(/today|overdue|urgent|tomorrow|due|before/i.test(b))-Number(/today|overdue|urgent|tomorrow|due|before/i.test(a)));
  let context=[];
- if(brief?.priority&&allowed(brief.priority)&&!reminders.some(r=>norm(r).includes(norm(brief.priority)))&&!agenda.some(e=>norm(e[2]).includes(norm(brief.priority))))context.push(brief.priority+(brief.priorityDetail?' · '+brief.priorityDetail:''));
+ const details=new Map();
+ if(brief?.priority&&allowed(brief.priority)){
+   const key=norm(brief.priority);
+   const duplicate=reminders.find(x=>norm(x)===key||norm(x).endsWith(' '+key));
+   const title=duplicate||brief.priority;
+   if(brief.priorityDetail&&allowed(brief.priorityDetail)&&norm(brief.priorityDetail)!==key)details.set(norm(title),brief.priorityDetail);
+   if(!duplicate&&(details.has(key)||!appointmentRepeat(title,appointmentTitles)))reminders.unshift(title);
+ }
  if(!late&&brief?.training)context.push(brief.training);
  if(!isMorning&&!late&&cfg.tea==='On'&&brief?.meal)context.push('Dinner idea · '+brief.meal);
- for(const c of (brief?.cards||[]).slice().sort((a,b)=>b.priority-a.priority)){if(allowed(c.title+' '+c.text)&&c.priority>=60&&!/motivation|quote/i.test(c.title))context.push(c.title+' · '+c.text+(c.detail?' · '+c.detail:''));}
+ for(const c of (brief?.cards||[]).slice().sort((a,b)=>b.priority-a.priority)){if(allowed(c.title+' '+c.text)&&c.priority>=60&&!/motivation|quote/i.test(c.title)){context.push(c.text);if(c.detail&&allowed(c.detail))details.set(norm(c.text),c.detail);}}
  context=unique(context).filter(x=>!reminders.some(n=>norm(x)===norm(n)||norm(x).includes(norm(n)))&&!appointmentRepeat(x,appointmentTitles));
  const actionList=arr=>'<div class="actions">'+arr.map(x=>'<div class="action"><span>'+esc(x)+'</span></div>').join('')+'</div>';
 
  let dotItems=unique([...reminders,...context].map(x=>x.replace(/^\s*(optional|suggestion|task)\s*[:·–—-]\s*/i,'').replace(/\s*[·–—-]\s*optional\s*$/i,'').trim()).filter(Boolean));
  const urgent=x=>/\b(urgent|overdue|today|tonight|before|due)\b/i.test(x);
- const pin=dotItems.find(x=>/\b(urgent|overdue)\b/i.test(x))||dotItems.find(urgent);
- const visible=pin?[pin,...rotate(dotItems.filter(x=>x!==pin),1)]:rotate(dotItems,2);
+ const pin=dotItems.find(x=>/\b(urgent|overdue)\b/i.test(x))||dotItems.find(x=>details.has(norm(x)))||dotItems.find(urgent);
+ const lead=pin||rotate(dotItems,1)[0],explanation=details.get(norm(lead));
+ const rest=dotItems.filter(x=>x!==lead&&norm(x)!==norm(explanation));
+ const visible=lead?[lead,...(explanation?[explanation]:[]),...rotate(rest,1)]:[];
  let hero="";if(visible.length)hero=panel('dotcard','From Dot','dot',actionList(visible));
  else if(agenda.length){html="";hero=panel('dotcard',agendaTitle,'calendar',actionList([person(agenda[0][2])[1],(agenda[0][0]===target?'':dayLabel(agenda[0][0])+' · ')+agenda[0][1]+(person(agenda[0][2])[0]?' · '+person(agenda[0][2])[0]:'')]));}
  if(chosen.length)html+=panel('following',dayLabel(chosen[0][0]),'clock',chosen.map(line).join(''));
@@ -186,7 +202,7 @@ function render(){
  if(rail.length)html+=rail[slide%cycle];
  $('content').innerHTML=html;requestAnimationFrame(fitBentoText);
  $('status').textContent=(lastFetch?'Weather '+fmt(lastFetch,{hour:'2-digit',minute:'2-digit'}):'Weather pending')+' · '+(brief?'Briefing current':cfg.briefingCalendar?(calendarStates.briefing==='Connected'?'Briefing missing for '+mode().toLowerCase():calendarStates.briefing==='No readable briefings'?'Briefing format unreadable':calendarStates.briefing==='Connection unavailable'?'Briefing feed unavailable':'Briefing loading'):'Briefing not connected')+' · '+(Object.values(calendarStates).includes('Connected')?'Calendar connected':'Calendar pending');
- $('status').nextElementSibling.firstChild.textContent='Today 5.2 · '+mode()+' · Menu for settings ';
+ $('status').nextElementSibling.firstChild.textContent='Today 5.3 · '+mode()+' · Menu for settings ';
 }
 function calendarDate(v,tz){if(!v)return null;if(/^\d{8}$/.test(v))return {date:v.slice(0,4)+'-'+v.slice(4,6)+'-'+v.slice(6,8),time:'All day',all:true};let m=v.match(/^(\d{4})(\d{2})(\d{2})T(\d{2})(\d{2})(\d{2})?(Z)?$/);if(!m)return null;let [_,y,mo,d,h,mi,se,z]=m;if(z){let date=new Date(Date.UTC(+y,+mo-1,+d,+h,+mi,+(se||0)));return {date:iso(date),time:fmt(date,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}}if(!tz||tz==='Europe/London'||tz==='GMT')return {date:y+'-'+mo+'-'+d,time:h+':'+mi};try{let stamp=Date.UTC(+y,+mo-1,+d,+h,+mi,+(se||0)),date=new Date(stamp);for(let i=0;i<2;i++){let parts=new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'}).formatToParts(date);let n=k=>+parts.find(p=>p.type===k).value;let local=Date.UTC(n('year'),n('month')-1,n('day'),n('hour'),n('minute'),n('second'));date=new Date(date.getTime()+stamp-local)}return {date:iso(date),time:fmt(date,{hour:'2-digit',minute:'2-digit',hourCycle:'h23'})}}catch(e){return null}}
 function decodeICS(s){return s.replace(/\\[nN]/g,' ').replace(/\\([,;\\])/g,'$1')}
