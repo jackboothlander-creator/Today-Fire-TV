@@ -183,7 +183,7 @@ function render(){
  const lead=pin||rotate(dotItems,1)[0],explanation=details.get(norm(lead));
  const rest=dotItems.filter(x=>x!==lead&&norm(x)!==norm(explanation));
  const visible=lead?[lead,...(explanation?[explanation]:[]),...rotate(rest,1)]:[];
- let hero="";if(visible.length)hero=panel('dotcard','From Dot','dot',actionList(visible));
+ let hero="";if(visible.length)hero=panel('dotcard','','dot',actionList(visible));
  else if(agenda.length){html="";hero=panel('dotcard',agendaTitle,'calendar',actionList([person(agenda[0][2])[1],(agenda[0][0]===target?'':dayLabel(agenda[0][0])+' · ')+agenda[0][1]+(person(agenda[0][2])[0]?' · '+person(agenda[0][2])[0]:'')]));}
  if(chosen.length)html+=panel('following',dayLabel(chosen[0][0]),'clock',chosen.map(line).join(''));
  html=hero+(html?'<div class="side">'+html+'</div>':'');
